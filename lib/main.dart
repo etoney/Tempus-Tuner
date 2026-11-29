@@ -46,7 +46,25 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  int tab = 0;
+  int tab = 0; // 0 tuner, 1 metronome, 2 tunings (opened from the tuning bar)
+  double _dragDx = 0;
+
+  void _go(int t) {
+    if (t != tab) setState(() => tab = t);
+  }
+
+  /// Swipe left: tuner -> metronome. Swipe right: back to the tuner.
+  void _swipeEnd(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    final left = _dragDx < -60 || v < -300;
+    final right = _dragDx > 60 || v > 300;
+    if (left && tab == 0) {
+      _go(1);
+    } else if (right && tab != 0) {
+      _go(0);
+    }
+    _dragDx = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,17 +75,24 @@ class _ShellState extends State<Shell> {
           PageHeader(semantic: const ['Tuner', 'Metronome', 'Tunings'][tab]),
           Positioned.fill(
             bottom: 70,
-            child: FadeFlicker(index: tab, children: [
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragStart: (_) => _dragDx = 0,
+              onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
+              onHorizontalDragEnd: _swipeEnd,
+              child: FadeFlicker(index: tab, children: [
               TunerScreen(rig: widget.rig, active: tab == 0, openTunings: () => setState(() => tab = 2)),
               MetronomeScreen(metronome: widget.metronome),
               TuningsScreen(rig: widget.rig, onPicked: () => setState(() => tab = 0)),
-            ]),
+              ]),
+            ),
           ),
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: TabBarIron(index: tab, onTap: (i) => setState(() => tab = i)),
+            // Tunings belongs to the tuner, so Tuner stays lit while it's open.
+            child: TabBarIron(index: tab == 2 ? 0 : tab, onTap: _go),
           ),
         ]),
       ),

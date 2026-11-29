@@ -12,7 +12,9 @@ them to work in Xcode, and show results on their iPhone rather than describing t
   positions are absolute `Positioned` values in those design points.
 - `lib/screens/`: `tuner_screen.dart`, `metronome_screen.dart`,
   `tunings_screen.dart`, `custom_tuning_screen.dart`. `lib/main.dart` holds the
-  shell, the fixed header (`PageHeader`) and the page fade (`FadeFlicker`).
+  shell (two tabs, Tuner and Metronome, plus swipe between them; Tunings opens
+  from the tuner's tuning bar), the fixed header (`PageHeader`) and the page
+  fade (`FadeFlicker`).
 - `lib/data/tunings.dart`: presets (guitar 6/7/8 incl. baritone, bass 4/5/6),
   custom tunings, the `Rig` state. `lib/data/metronome.dart`: metronome state.
 - `packages/cdmc_audio/`: the native audio plugin (Kotlin for Android, Swift for

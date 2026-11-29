@@ -431,7 +431,7 @@ class TabBarIron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['Tuner', 'Metronome', 'Tunings'];
+    const labels = ['Tuner', 'Metronome'];
     return SizedBox(
       height: 70,
       child: RustPlate(
@@ -439,7 +439,7 @@ class TabBarIron extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
         child: Row(
           children: [
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < labels.length; i++)
               Expanded(
                 child: Semantics(
                   button: true,
@@ -450,12 +450,18 @@ class TabBarIron extends StatelessWidget {
                     child: Center(
                       child: Text(
                         labels[i],
+                        // Selected: fiery ember glow. Other: bright bone with a
+                        // soft glow, so both read clearly on the rust.
                         style: i == index
-                            ? T.gothic(20, color: C.ember).copyWith(shadows: const [
-                                Shadow(color: Colors.black, offset: Offset(0, 2)),
-                                Shadow(color: Color(0xE6FF3C1E), blurRadius: 12),
+                            ? T.gothic(27, color: const Color(0xFFFF8A4C)).copyWith(shadows: const [
+                                Shadow(color: Colors.black, offset: Offset(0, 2), blurRadius: 2),
+                                Shadow(color: Color(0xFFFF3C1E), blurRadius: 10),
+                                Shadow(color: Color(0xCCFF5A1E), blurRadius: 22),
                               ])
-                            : T.gothic(20),
+                            : T.gothic(27, color: const Color(0xFFF1E6CF)).copyWith(shadows: const [
+                                Shadow(color: Colors.black, offset: Offset(0, 2), blurRadius: 3),
+                                Shadow(color: Color(0x99FFE7B0), blurRadius: 10),
+                              ]),
                       ),
                     ),
                   ),
