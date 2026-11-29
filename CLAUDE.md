@@ -40,6 +40,13 @@ them to work in Xcode, and show results on their iPhone rather than describing t
   It archives unsigned and signs at export with the App Store Connect API key
   (repo secrets), so it never creates new certificates. Bump `version` in
   `pubspec.yaml` for each App Store release.
+- Android: pushing to `main` also runs `.github/workflows/android-release.yml`,
+  which builds a signed app bundle (upload key from repo secrets, version code =
+  run number) and uploads it to Google Play Internal testing with the Play API
+  service account key (`PLAY_SERVICE_ACCOUNT_JSON`). App settings for Android
+  (app ID, target API 36, signing) are applied by `tool/setup_android.sh`.
+  The Play account is a new personal one: production needs a 14-day closed test
+  with 12 testers first.
 - From April 2027 uploads must be built with Xcode 27 or later: pin it in the
   TestFlight workflow before the next release after that date.
 
