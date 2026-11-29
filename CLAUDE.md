@@ -45,8 +45,8 @@ them to work in Xcode, and show results on their iPhone rather than describing t
   run number) and uploads it to Google Play Internal testing with the Play API
   service account key (`PLAY_SERVICE_ACCOUNT_JSON`). App settings for Android
   (app ID, target API 36, signing) are applied by `tool/setup_android.sh`.
-  The Play account is a new personal one: production needs a 14-day closed test
-  with 12 testers first.
+  If the Play account is a personal one created after Nov 13 2023, production
+  first needs a 14-day closed test with 12 testers (not yet confirmed).
 - From April 2027 uploads must be built with Xcode 27 or later: pin it in the
   TestFlight workflow before the next release after that date.
 
