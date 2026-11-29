@@ -190,7 +190,6 @@ class ScreenInset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         color: const Color(0xFF120C0A),
@@ -198,15 +197,18 @@ class ScreenInset extends StatelessWidget {
         border: Border.all(color: const Color(0xFF7A5440), width: 2),
         boxShadow: const [BoxShadow(color: Color(0xFF140D09), spreadRadius: 2)],
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: const RadialGradient(
-          radius: 0.9,
-          colors: [Color(0x00000000), Color(0xB3000000)],
-          stops: [0.55, 1],
+      // Edge shading under the readout text, not over it.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: const RadialGradient(
+            radius: 0.9,
+            colors: [Color(0x00000000), Color(0xB3000000)],
+            stops: [0.55, 1],
+          ),
         ),
+        child: Padding(padding: padding, child: child),
       ),
-      child: child,
     );
   }
 }
@@ -222,18 +224,20 @@ class Parchment extends StatelessWidget {
     return ClipPath(
       clipper: _TornClipper(),
       child: Container(
-        padding: padding,
         decoration: const BoxDecoration(
           image: DecorationImage(image: AssetImage(Img.parchment), repeat: ImageRepeat.repeat, scale: 1.7),
         ),
-        foregroundDecoration: const BoxDecoration(
-          gradient: RadialGradient(
-            radius: 0.9,
-            colors: [Color(0x00000000), Color(0xCC46230C)],
-            stops: [0.5, 1],
+        // Burnt edges under the panel's labels and buttons, not over them.
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              radius: 0.9,
+              colors: [Color(0x00000000), Color(0xCC46230C)],
+              stops: [0.5, 1],
+            ),
           ),
+          child: Padding(padding: padding, child: child),
         ),
-        child: child,
       ),
     );
   }
