@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -93,9 +94,17 @@ class DesignCanvas extends StatelessWidget {
           color: Color(0xFF0B0807),
           image: DecorationImage(image: AssetImage(Img.bg), fit: BoxFit.cover),
         ),
-        child: FittedBox(
-          fit: BoxFit.contain,
-          child: SizedBox(width: size.width, height: size.height, child: child),
+        // On Android the app draws behind the system navigation bar (buttons
+        // or gesture line), so keep the layout above it; the rust background
+        // still runs underneath. iPhone's home indicator needs no room.
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: defaultTargetPlatform == TargetPlatform.android ? MediaQuery.viewPaddingOf(context).bottom : 0,
+          ),
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SizedBox(width: size.width, height: size.height, child: child),
+          ),
         ),
       ),
     );
