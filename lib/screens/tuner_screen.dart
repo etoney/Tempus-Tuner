@@ -301,9 +301,9 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     final status = !hasPitch
         ? (listening ? 'PLAY A STRING' : 'NOT LISTENING')
         : skullGlow && tuned.length == n
-            ? 'ALL STRINGS IN TUNE'
+            ? 'ALL IN TUNE'
             : skullGlow
-                ? 'IN TUNE · NEXT STRING'
+                ? 'NEXT STRING ›'
                 : cents.abs() <= 5
             ? 'IN TUNE'
             : (cents < 0 ? 'FLAT · TUNE UP' : 'SHARP · TUNE DOWN');
@@ -465,7 +465,12 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(status, style: T.caps(9, color: C.muted)),
+                  // One line only, shrinking if needed, so it never pushes the cents down.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(status, maxLines: 1, softWrap: false, style: T.caps(9, color: C.muted)),
+                  ),
                   Text(hasPitch ? '${cents > 0 ? '+' : cents < 0 ? '−' : ''}${cents.abs().toStringAsFixed(0)}¢' : '—',
                       style: T.digits(24, color: color)),
                 ]),
