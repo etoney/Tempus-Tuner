@@ -37,8 +37,8 @@ All timing-critical audio is native. The metronome mixes its clicks into the out
 You need [Flutter](https://docs.flutter.dev/get-started/install/macos), Xcode and Android Studio.
 
 ```bash
-git clone https://github.com/etoney/cd_tuner_app.git
-cd cd_tuner_app
+git clone https://github.com/etoney/Tempus-Tuner.git
+cd Tempus-Tuner
 bash tool/setup_platforms.sh
 ```
 

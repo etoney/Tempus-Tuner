@@ -1,7 +1,8 @@
 # Tempus Tuner
 
 Free guitar/bass tuner + metronome for iOS (v1.0.0 submitted to the App Store Nov 2026) and
-Android, by Castle Danger Music Company. Bundle ID `com.castledangermusic.tempustuner`.
+Android, by Castle Danger Music Company. Repo `etoney/Tempus-Tuner`; bundle ID / package
+name `com.castledangermusic.tempustuner` (the Dart project is still named `cd_tuner_app`).
 The owner is a musician, not a developer: explain in plain words, never ask
 them to work in Xcode, and show results on their iPhone rather than describing them.
 
