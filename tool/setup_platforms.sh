@@ -55,14 +55,8 @@ perl -pi -e 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' io
 # Bundle the fonts (no download needed on first launch).
 bash tool/fetch_fonts.sh
 
-# Android app icons (adaptive foreground/background + legacy sizes).
-cp -R tool/android/res/. android/app/src/main/res/
-
-# Android: app label, and minimum Android 6.0 (the audio engine needs it).
-perl -pi -e 's/android:label="cd_tuner_app"/android:label="Tempus Tuner"/' android/app/src/main/AndroidManifest.xml
-for f in android/app/build.gradle android/app/build.gradle.kts; do
-  [ -f "$f" ] && perl -pi -e 's/minSdk(Version)?\s*=?\s*flutter\.minSdkVersion/minSdk = 23/' "$f"
-done
+# Android: icons, name, app ID, target/min SDK, release signing.
+bash tool/setup_android.sh
 
 flutter pub get
 echo

@@ -21,13 +21,8 @@ jobs:
           cache: true
       # Generates the Android folder if it isn't committed yet (skips existing files).
       - run: flutter create --org com.castledangermusic --project-name cd_tuner_app --platforms android .
-      - name: App icons
-        run: cp -R tool/android/res/. android/app/src/main/res/
-      - name: Minimum Android 6.0 for the audio engine
-        run: |
-          for f in android/app/build.gradle android/app/build.gradle.kts; do
-            [ -f "$f" ] && perl -pi -e 's/minSdk(Version)?\s*=?\s*flutter\.minSdkVersion/minSdk = 23/' "$f" || true
-          done
+      - name: Android settings
+        run: bash tool/setup_android.sh
       - name: Bundle fonts
         run: bash tool/fetch_fonts.sh
       - run: flutter pub get
