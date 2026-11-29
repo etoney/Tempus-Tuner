@@ -134,17 +134,21 @@ class RustPlate extends StatelessWidget {
         ),
         boxShadow: const [BoxShadow(color: Color(0xBF000000), blurRadius: 18, offset: Offset(0, 8))],
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: r,
-        gradient: const RadialGradient(
-          radius: 1.1,
-          colors: [Color(0x00000000), Color(0x00000000), Color(0x99000000)],
-          stops: [0, 0.6, 1],
+      // Edge shading sits on the plate, under its buttons and text (it used
+      // to be painted on top, dimming anything near the plate's edges).
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: r,
+          gradient: const RadialGradient(
+            radius: 1.1,
+            colors: [Color(0x00000000), Color(0x00000000), Color(0x99000000)],
+            stops: [0, 0.6, 1],
+          ),
         ),
-      ),
-      child: CustomPaint(
-        painter: rivets ? _RivetPainter() : null,
-        child: Padding(padding: padding, child: child),
+        child: CustomPaint(
+          painter: rivets ? _RivetPainter() : null,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
