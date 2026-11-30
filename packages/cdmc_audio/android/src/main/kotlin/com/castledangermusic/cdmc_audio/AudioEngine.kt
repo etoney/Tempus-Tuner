@@ -174,7 +174,7 @@ object AudioEngine {
                 toneGain += (tTarget - toneGain) * 0.002
                 if (toneGain > 0.0005) {
                     s += (toneGain * refTone.next(tHz)).toFloat()
-                }
+                } else refTone.reset()
                 block[i] = s.coerceIn(-1f, 1f)
             }
             clock += BLOCK

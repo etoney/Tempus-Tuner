@@ -164,7 +164,7 @@ final class AudioEngine {
                     refTone = RefTone(sampleRate: sampleRate); refToneRate = sampleRate
                 }
                 s += Float(toneGain * refTone!.next(tHz))
-            }
+            } else { refTone?.reset() }
             data[i] = max(-1, min(1, s))
         }
         for b in 1..<list.count { if let d = list[b].mData { memcpy(d, data, frameCount * 4) } }
