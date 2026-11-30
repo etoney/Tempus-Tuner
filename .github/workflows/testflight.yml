@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
