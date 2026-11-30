@@ -56,16 +56,17 @@ jobs:
         run: |
           printf '%s' "$PLAY_JSON" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d.get('type')=='service_account' and d.get('client_email'), 'not a service account key'; print('Play key OK for', d['client_email'])" \
             || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON isn't a complete key file. Re-paste the whole .json file, from the first { to the last }."; exit 1; }
-      # Sends the bundle straight to Internal testing once the Play API key is in
+      # Sends the bundle to Internal testing and Closed testing (track "alpha";
+      # Google reviews each closed release before testers get it) once the Play API key is in
       # the repo secrets (PLAY_SERVICE_ACCOUNT_JSON); until then this is skipped.
-      - name: Upload to Google Play (Internal testing)
+      - name: Upload to Google Play (Internal + Closed testing)
         if: env.PLAY_JSON != '' && env.KEYSTORE_B64 != ''
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.castledangermusic.tempustuner
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          tracks: internal
+          tracks: internal,alpha
           status: completed
       - name: Remove the key
         if: always()

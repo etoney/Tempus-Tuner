@@ -42,7 +42,7 @@ them to work in Xcode, and show results on their iPhone rather than describing t
   `pubspec.yaml` for each App Store release.
 - Android: pushing to `main` also runs `.github/workflows/android-release.yml`,
   which builds a signed app bundle (upload key from repo secrets, version code =
-  run number) and uploads it to Google Play Internal testing with the Play API
+  run number) and uploads it to Google Play Internal and Closed testing (alpha) with the Play API
   service account key (`PLAY_SERVICE_ACCOUNT_JSON`). App settings for Android
   (app ID, target API 36, signing) are applied by `tool/setup_android.sh`.
   The Play account is subject to Google's new-personal-account rule: production
