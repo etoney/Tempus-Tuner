@@ -1,6 +1,6 @@
 # Tempus Tuner
 
-Free guitar/bass tuner + metronome for iOS (v1.0.0 submitted to the App Store Nov 2026) and
+Free guitar/bass tuner + metronome for iOS (1.0.0 / 1.0.1 submitted to the App Store, Nov 2026) and
 Android, by Castle Danger Music Company. Repo `etoney/Tempus-Tuner`; bundle ID / package
 name `com.castledangermusic.tempustuner` (the Dart project is still named `cd_tuner_app`).
 The owner is a musician, not a developer: explain in plain words, never ask
@@ -48,8 +48,11 @@ them to work in Xcode, and show results on their iPhone rather than describing t
   The Play account is subject to Google's new-personal-account rule: production
   first needs a closed test (track "Closed testing - Alpha") with 12+ testers
   opted in for 14 days in a row.
-- From April 2027 uploads must be built with Xcode 27 or later: pin it in the
-  TestFlight workflow before the next release after that date.
+- iPhone builds run on GitHub's `macos-15-intel` runners (the Apple-silicon
+  macOS runners were timing out for lack of capacity, Nov 2026) and pick the
+  newest Xcode 26+ installed. From April 2027 uploads need Xcode 27+: the step
+  picks it up automatically once the runner image has it.
+- Edits to `.md` files don't trigger builds.
 
 ## Store
 

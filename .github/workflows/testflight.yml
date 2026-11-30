@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, app-scaffold]
+    paths-ignore: ['**.md']
 
 concurrency:
   group: testflight
