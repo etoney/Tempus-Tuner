@@ -36,6 +36,7 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
 
       # Apple requires Xcode 26 or later for uploads (Xcode 27 from April 2027).
       # Pick the newest Xcode 26+ installed on the runner.
@@ -47,7 +48,6 @@ jobs:
           if [ -z "$X" ]; then echo "::error::No Xcode 26 or later on this runner"; exit 1; fi
           sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
-        if: steps.ready.outputs.ok == 'true'
 
       - uses: subosito/flutter-action@v2
         if: steps.ready.outputs.ok == 'true'
