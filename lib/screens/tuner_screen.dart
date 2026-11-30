@@ -205,10 +205,10 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     }
     _holdTimer?.cancel();
     double centsBetween(double a, double b) => (1200 * math.log(a / b) / math.ln2).abs();
-    // Overtones: a phone mic often hears a low string's overtone (2x, 3x...)
-    // louder than the note itself, especially on bass. A reading that matches
-    // no string in the tuning but is a whole multiple of the note we're
-    // hearing is that same note, not a new string.
+    // Octave slips: a phone mic often hears a low string's overtone (2x, 3x...)
+    // louder than the note itself (bass), and a fading note can read an octave
+    // low (guitar). A reading that matches no string in the tuning but is a
+    // whole multiple or fraction of the note we're hearing is that same note.
     if (_hist.isNotEmpty) {
       final t0 = rig.current;
       final cur = ([..._hist]..sort())[_hist.length ~/ 2];
@@ -221,8 +221,14 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
       }
       if (!nearString) {
         for (var k = 2; k <= 8; k++) {
+          // An overtone (k times the note) or a reading an octave or two
+          // too low (1/k of it): both are the note we're already hearing.
           if (centsBetween(hz / k, cur) < 30) {
             hz = hz / k;
+            break;
+          }
+          if (k <= 4 && centsBetween(hz * k, cur) < 30) {
+            hz = hz * k;
             break;
           }
         }

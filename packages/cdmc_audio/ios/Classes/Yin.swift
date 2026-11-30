@@ -116,6 +116,18 @@ enum Yin {
         var tau = minLag
         while tau < maxLag && d[tau] >= limit { tau += 1 }
         while tau + 1 < maxLag && d[tau + 1] < d[tau] { tau += 1 }
+        // Octave-down guard: a fading, noisy note can fit "two cycles" a bit
+        // better than one. If a third or half of this period is also a clear
+        // dip, that's the real note: take the higher pitch.
+        for k in [3, 2] {
+            let c = Double(tau) / Double(k)
+            if c < Double(minLag + 1) { continue }
+            let lo = max(minLag, Int(c * 0.97))
+            let hi = min(maxLag - 1, Int(c * 1.03) + 1)
+            var best = lo
+            for t in lo...hi where d[t] < d[best] { best = t }
+            if best > lo && best < hi && d[best] < strong && d[best] < d[tau] * 2 { tau = best; break }
+        }
         let free = refine(d, tau, sampleRate)
         // A clear reading always wins, so a newly plucked string takes over
         // even while the previous one is still ringing.

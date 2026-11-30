@@ -141,6 +141,18 @@ object Yin {
         var tau = minLag
         while (tau < maxLag && d[tau] >= limit) tau++
         while (tau + 1 < maxLag && d[tau + 1] < d[tau]) tau++
+        // Octave-down guard: a fading, noisy note can fit "two cycles" a bit
+        // better than one. If a third or half of this period is also a clear
+        // dip, that's the real note: take the higher pitch.
+        for (k in intArrayOf(3, 2)) {
+            val c = tau.toDouble() / k
+            if (c < minLag + 1) continue
+            val lo = maxOf(minLag, (c * 0.97).toInt())
+            val hi = minOf(maxLag - 1, (c * 1.03).toInt() + 1)
+            var best = lo
+            for (t in lo..hi) if (d[t] < d[best]) best = t
+            if (best > lo && best < hi && d[best] < STRONG && d[best] < d[tau] * 2f) { tau = best; break }
+        }
         val free = refine(d, tau, sampleRate)
         // A clear reading always wins, so a newly plucked string takes over
         // even while the previous one is still ringing.
