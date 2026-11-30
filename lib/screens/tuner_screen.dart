@@ -298,17 +298,7 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     // Ready for the next string: forget this note and its readings.
     CdmcAudio.resetPitchLock();
     _hist.clear();
-    if (!auto) {
-      final n = rig.current.midis.length;
-      for (var k = 1; k < n; k++) {
-        final next = (idx + k) % n;
-        if (!tuned.contains(next)) {
-          activeString = next;
-          if (tone) CdmcAudio.startTone(rig.current.hz(next, rig.a4));
-          break;
-        }
-      }
-    }
+    // Manual mode stays on the string the player picked; only Auto moves on.
   }
 
   void _pick(int i) {
@@ -339,7 +329,7 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
         ? (listening ? 'PLAY A STRING' : (micDenied ? 'MIC IS OFF' : 'NOT LISTENING'))
         : skullGlow && tuned.length == n
             ? 'ALL IN TUNE'
-            : skullGlow
+            : skullGlow && auto
                 ? 'NEXT STRING ›'
                 : cents.abs() <= 5
             ? 'IN TUNE'
