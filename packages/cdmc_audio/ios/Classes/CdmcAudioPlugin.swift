@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -27,6 +28,11 @@ public class CdmcAudioPlugin: NSObject, FlutterPlugin {
             }
         case "stopTuner":
             engine.stopTuner(); result(nil)
+        case "hasMic":
+            result(AVAudioSession.sharedInstance().recordPermission == .granted)
+        case "openSettings":
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            result(nil)
         case "resetPitchLock":
             engine.resetPitchLock(); result(nil)
         case "keepAwake":

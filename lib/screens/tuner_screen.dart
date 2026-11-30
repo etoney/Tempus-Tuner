@@ -79,7 +79,17 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) {
-      if (widget.active && listenWanted) _startMic();
+      if (micDenied) {
+        // Back from Settings: start only if the microphone is now allowed.
+        CdmcAudio.hasMic().then((ok) {
+          if (ok && mounted && widget.active) {
+            setState(() => micDenied = false);
+            _startMic();
+          }
+        });
+      } else if (widget.active && listenWanted) {
+        _startMic();
+      }
     } else if (s == AppLifecycleState.paused) {
       _stopMic(keepWanted: true);
       _setTone(false);
@@ -114,16 +124,43 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     setState(() {});
   }
 
+  bool _asking = false;
+
+  /// Starts listening. The permission prompt is shown at most once per
+  /// request: if the person says no, the tuner stays off (the rest of the app
+  /// works) until they tap Listen. On Android the prompt briefly pauses and
+  /// resumes the app, which used to trigger another prompt in a loop.
   Future<void> _startMic() async {
-    if (listening) return;
+    if (listening || _asking) return;
+    _asking = true;
     final ok = await CdmcAudio.startTuner();
+    _asking = false;
     if (ok) CdmcAudio.keepAwake(true);
     if (!mounted) return;
     setState(() {
       listening = ok;
       micDenied = !ok;
-      if (ok) listenWanted = true;
+      listenWanted = ok;
     });
+  }
+
+  /// Listen button: start, stop, or (when the mic was refused) ask again;
+  /// if the phone won't ask any more, open Settings instead.
+  Future<void> _listenTapped() async {
+    if (listening) {
+      _stopMic();
+      return;
+    }
+    if (!micDenied) {
+      _startMic();
+      return;
+    }
+    final t = DateTime.now();
+    await _startMic();
+    // No prompt appeared (answered instantly): the phone has stopped asking.
+    if (micDenied && DateTime.now().difference(t) < const Duration(milliseconds: 400)) {
+      CdmcAudio.openSettings();
+    }
   }
 
   void _stopMic({bool keepWanted = false}) {
@@ -299,7 +336,7 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     final color = toneColor;
     final hasPitch = heard != null;
     final status = !hasPitch
-        ? (listening ? 'PLAY A STRING' : 'NOT LISTENING')
+        ? (listening ? 'PLAY A STRING' : (micDenied ? 'MIC IS OFF' : 'NOT LISTENING'))
         : skullGlow && tuned.length == n
             ? 'ALL IN TUNE'
             : skullGlow
@@ -525,7 +562,7 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
           button: true,
           toggled: listening,
           child: GestureDetector(
-            onTap: () => listening ? _stopMic() : _startMic(),
+            onTap: _listenTapped,
             child: RustPlate(
               radius: 40,
               rivets: false,
@@ -534,7 +571,7 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
                 const SizedBox(width: 10),
                 Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(listening ? 'LISTENING' : 'LISTEN', style: T.caps(17, spacing: 0)),
-                  Text(micDenied ? 'MIC BLOCKED' : (listening ? 'TAP TO STOP' : 'USE MICROPHONE'),
+                  Text(micDenied ? 'TAP TO ALLOW MIC' : (listening ? 'TAP TO STOP' : 'USE MICROPHONE'),
                       style: T.caps(9, color: C.peach, spacing: 1)),
                 ]),
               ]),

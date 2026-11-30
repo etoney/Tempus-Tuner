@@ -3,6 +3,9 @@ package com.castledangermusic.cdmc_audio
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import android.view.WindowManager
@@ -71,6 +74,13 @@ class CdmcAudioPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activity
                 }
             }
             "stopTuner" -> { AudioEngine.stopTuner(); result.success(null) }
+            "hasMic" -> result.success(hasMic())
+            "openSettings" -> {
+                val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(i)
+                result.success(null)
+            }
             "resetPitchLock" -> { AudioEngine.resetPitchLock(); result.success(null) }
             "keepAwake" -> {
                 val on = call.argument<Boolean>("on") ?: false

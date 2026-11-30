@@ -34,6 +34,12 @@ class CdmcAudio {
 
   /// Asks for microphone access if needed and starts pitch detection.
   /// Returns false when the user declines.
+  /// Whether microphone access is already granted (never shows a prompt).
+  static Future<bool> hasMic() async => (await _m.invokeMethod<bool>('hasMic')) ?? false;
+
+  /// Opens this app's page in the phone's Settings (to allow the microphone).
+  static Future<void> openSettings() => _m.invokeMethod('openSettings');
+
   static Future<bool> startTuner() async =>
       (await _m.invokeMethod<bool>('startTuner')) ?? false;
 
