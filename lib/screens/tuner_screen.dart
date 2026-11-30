@@ -205,6 +205,29 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
     }
     _holdTimer?.cancel();
     double centsBetween(double a, double b) => (1200 * math.log(a / b) / math.ln2).abs();
+    // Overtones: a phone mic often hears a low string's overtone (2x, 3x...)
+    // louder than the note itself, especially on bass. A reading that matches
+    // no string in the tuning but is a whole multiple of the note we're
+    // hearing is that same note, not a new string.
+    if (_hist.isNotEmpty) {
+      final t0 = rig.current;
+      final cur = ([..._hist]..sort())[_hist.length ~/ 2];
+      var nearString = false;
+      for (var i = 0; i < t0.midis.length; i++) {
+        if (centsBetween(hz, t0.hz(i, rig.a4)) < 50) {
+          nearString = true;
+          break;
+        }
+      }
+      if (!nearString) {
+        for (var k = 2; k <= 8; k++) {
+          if (centsBetween(hz / k, cur) < 30) {
+            hz = hz / k;
+            break;
+          }
+        }
+      }
+    }
     var newNote = _hist.isEmpty;
     if (_hist.isNotEmpty) {
       final cur = ([..._hist]..sort())[_hist.length ~/ 2];
@@ -295,9 +318,8 @@ class _TunerScreenState extends State<TunerScreen> with WidgetsBindingObserver {
         _inTuneSince = null;
       });
     });
-    // Ready for the next string: forget this note and its readings.
-    CdmcAudio.resetPitchLock();
-    _hist.clear();
+    // Keep following this string as it rings out; a newly plucked string
+    // still takes over at once (two matching readings switch to it).
     // Manual mode stays on the string the player picked; only Auto moves on.
   }
 
